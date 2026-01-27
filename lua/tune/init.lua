@@ -251,16 +251,18 @@ local function tune_chat(opts, callback)
     if current_client[bufnr] ~= client then return end
     if not chunk then return end
     local done = chunk.done
-    res = chunk.value or ''
-    vim.schedule(function()
-      render_output(res)
-    end)
     if done then
       client:stop()
       vim.defer_fn(function()
         vim.api.nvim_buf_clear_namespace(bufnr, ns_id, 0, -1)
       end, 50)
+      return
     end
+    res = chunk.value or ''
+    vim.schedule(function()
+      render_output(res)
+    end)
+
   end)
 end
 

@@ -41,6 +41,18 @@
 local api = vim.api
 local fn = vim.fn
 
+math.randomseed(os.time())
+
+local function randomId(len)
+  local chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+  local id = {}
+  for i = 1, len do
+    local r = math.random(#chars)
+    id[i] = chars:sub(r, r)
+  end
+  return table.concat(id)
+end
+
 local Client = {}
 Client.__index = Client
 
@@ -163,13 +175,14 @@ function Client:_handle_message(line)
     return
   end
 
+  -- vim.notify(vim.inspect(msg))
   if not msg.id then
     -- It's a notification, we could handle it if needed.
     return
   end
 
   -- Is it a response to a call we made?
-  if msg.result or msg.error then
+  if msg.result or msg.error or msg.done then
     local callback = self.callbacks[msg.id]
     local iter = self.iters[msg.id]
     if callback then
@@ -234,8 +247,7 @@ end
 
 --- Internal: Make a remote procedure call.
 function Client:_call(method, params, stream, callback)
-  local id = self.msgId
-  self.msgId = self.msgId + 1
+  local id = randomId(16) 
 
   if callback and type(callback) == 'function' then
     if stream then
