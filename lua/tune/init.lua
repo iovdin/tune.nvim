@@ -42,10 +42,6 @@ local function spawn_tune()
   local env = vim.loop.os_environ()
   -- local cmd = { 'tune-sdk', 'rpc', '--debug', 'rpc.log' }
   local cmd = { 'tune-sdk', 'rpc'}
-  if env.TUNE_PATH and #env.TUNE_PATH > 0 then
-    table.insert(cmd, '--path')
-    table.insert(cmd, env.TUNE_PATH)
-  end
 
   -- Expose minimal exports used by tune-sdk contexts if needed later
 
@@ -113,7 +109,7 @@ local function tune_save(opts, callback)
       if err then
         vim.notify("Error giving name: " .. tostring(err), vim.log.levels.WARN)
       end
-      vim.api.nvim_buf_set_name(bufnr, result.filename)
+      vim.api.nvim_buf_set_name(bufnr, "chats/" .. result.filename)
   
       -- Mark buffer as not scratch and listed
       vim.api.nvim_buf_set_option(bufnr, 'buflisted', true)
